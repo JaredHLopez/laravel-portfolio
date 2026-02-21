@@ -1,1 +1,20 @@
-*.sqlite*
+# Laravel specific
+/node_modules
+/vendor
+.env
+.DS_Store
+Thumbs.db
+storage/
+public/storage
+*.log
+.idea
+.vscode
+
+# Don't ignore your videos and images (but if they're too large, consider adding them)
+# public/videos/
+# public/images/
+
+# If you have large files, add them here
+*.mp4
+*.avi
+*.mov
