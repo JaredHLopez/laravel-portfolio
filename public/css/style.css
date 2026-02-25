@@ -35,7 +35,7 @@
 body {
     background-color: #000000;
     color: #ffffff;
-    font-family: 'Segoe UI', sans-serif;
+    font-family: 'Lato', 'Segoe UI', sans-serif; /* Changed to Lato first */
 }
 
 /* ================= TRANSPARENT HEADER ================= */
@@ -393,8 +393,7 @@ body {
 /* ================= AUTO SHOW ANIMATION ================= */
 .autoShow {
     opacity: 0;
-    /* Remove or reduce the transform */
-    transform: translateY(50px) scale(0.9); /* Much smaller movement */
+    transform: translateY(200px) scale(0.3);
     transition: all 0.8s ease;
 }
 

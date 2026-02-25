@@ -3,8 +3,15 @@
 <head>
     <title>My Portfolio</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- LATO FONT -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+
     <!-- style css -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('JHL.png') }}">
 </head>
@@ -15,9 +22,25 @@
     <!-- TRANSPARENT HEADER -->
     <header class="transparent-header">
         <nav class="header-nav">
-            <a href="#home" class="nav-link active">Home</a>
-            <a href="#projects" class="nav-link">Projects</a>
-            <a href="#about" class="nav-link">About</a>
+            <div class="nav-left">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#projects" class="nav-link">Projects</a>
+                <a href="#about" class="nav-link">About</a>
+            </div>
+            <div class="nav-right">
+                @auth
+                    <!-- User is logged in -->
+                    <span class="user-name">{{ Auth::user()->name }}</span>
+                    <form method="POST" action="{{ route('logout') }}" class="logout-form">
+                        @csrf
+                        <button type="submit" class="nav-link logout-btn">Logout</button>
+                    </form>
+                @else
+                    <!-- User is not logged in -->
+                    <a href="{{ route('login') }}" class="nav-link">Login</a>
+                    <a href="{{ route('register') }}" class="nav-link register-btn">Register</a>
+                @endauth
+            </div>
         </nav>
     </header>
 
@@ -43,21 +66,46 @@
     <!-- PROJECTS SECTION -->
     <h2 id="projects" class="my-project autoShow">My Projects</h2>
     <div class="container">
-        <!-- ATLETIK card with Google Drive embed -->
+        <!-- DYNAMIC PROJECTS FROM DATABASE -->
+        @forelse($projects as $project)
         <div class="project-content autoShow">
-            <h4><strong>Atletik:</strong> Sports Promotion Mobile Application for Taytay LGU</h4>
+            <h4><strong>{{ $project->title }}</strong></h4>
 
+            @if($project->video_url)
             <!-- Google Drive Embed -->
             <div class="video-container">
                 <iframe
-                    src="https://drive.google.com/file/d/1o0ITN2lAq9JO4SkOmKpPw7k4rBAOUzSD/preview"
+                    src="{{ $project->video_url }}"
                     width="100%"
                     height="400"
                     allow="autoplay"
                     allowfullscreen>
                 </iframe>
             </div>
+            @endif
 
+            <p><strong>My Contributions:</strong></p>
+            <ul>
+                @foreach(explode("\n", $project->contributions) as $contribution)
+                    @if(trim($contribution))
+                        <li>{{ trim($contribution) }}</li>
+                    @endif
+                @endforeach
+            </ul>
+        </div>
+        @empty
+        <!-- Fallback if no projects in database -->
+        <div class="project-content autoShow">
+            <h4><strong>Atletik:</strong> Sports Promotion Mobile Application for Taytay LGU</h4>
+            <div class="video-container">
+                <iframe
+                    src="https://drive.google.com/file/d/1UnVwKmWh9k220IJWn0cO4xajEDzhWpDT/preview"
+                    width="100%"
+                    height="400"
+                    allow="autoplay"
+                    allowfullscreen>
+                </iframe>
+            </div>
             <p><strong>My Contributions:</strong></p>
             <ul>
                 <li>Led and assisted in project documentation and system reports</li>
@@ -67,7 +115,6 @@
             </ul>
         </div>
 
-        <!-- ANGATTAYTAY -->
         <div class="project-content autoShow">
             <h4><strong>AngatTaytay:</strong> Web-Based Community Information System</h4>
             <p><strong>My Contributions:</strong></p>
@@ -78,6 +125,7 @@
                 <li>Ensured proper organization and presentation of system data</li>
             </ul>
         </div>
+        @endforelse
     </div>
 
     <!-- ABOUT ME SECTION -->
@@ -149,51 +197,47 @@
             handleScroll();
         });
 
-        // Smooth scrolling for navigation links with animation compensation
-document.querySelectorAll('.nav-link').forEach(link => {
-    link.addEventListener('click', function(e) {
-        e.preventDefault();
-        const targetId = this.getAttribute('href');
-        const header = document.querySelector('.transparent-header');
-        const headerHeight = header.offsetHeight;
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const header = document.querySelector('.transparent-header');
+                const headerHeight = header.offsetHeight;
 
-        if (targetId === '#home') {
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
+                if (targetId === '#home') {
+                    window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                } else {
+                    const targetSection = document.querySelector(targetId);
+                    if (targetSection) {
+                        const hasAutoShow = targetSection.classList.contains('autoShow') ||
+                                            targetSection.querySelector('.autoShow') !== null;
+
+                        let targetElement = targetSection;
+                        if (targetId === '#projects') {
+                            targetElement = document.querySelector('.my-project');
+                        }
+
+                        const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset;
+                        let animationOffset = hasAutoShow ? 100 : 60;
+
+                        if (targetId === '#about') {
+                            animationOffset = 120;
+                        }
+
+                        const offsetPosition = targetPosition - headerHeight - animationOffset;
+
+                        window.scrollTo({
+                            top: offsetPosition,
+                            behavior: 'smooth'
+                        });
+                    }
+                }
             });
-        } else {
-            const targetSection = document.querySelector(targetId);
-            if (targetSection) {
-                // Check if this section has autoShow animation
-                const hasAutoShow = targetSection.classList.contains('autoShow') ||
-                                    targetSection.querySelector('.autoShow') !== null;
-
-                // Get the actual target element (might be child with autoShow)
-                let targetElement = targetSection;
-                if (targetId === '#projects') {
-                    targetElement = document.querySelector('.my-project');
-                }
-
-                const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset;
-
-                // Extra offset for animated elements
-                let animationOffset = hasAutoShow ? 100 : 60; // Larger offset for animated elements
-
-                if (targetId === '#about') {
-                    animationOffset = 120; // Even larger for About
-                }
-
-                const offsetPosition = targetPosition - headerHeight - animationOffset;
-
-                window.scrollTo({
-                    top: offsetPosition,
-                    behavior: 'smooth'
-                });
-            }
-        }
-    });
-});
+        });
 
         // Update active link based on scroll position
         function updateActiveLink() {
@@ -203,10 +247,8 @@ document.querySelectorAll('.nav-link').forEach(link => {
             const headerHeight = header.offsetHeight;
             let currentSection = '';
 
-            // Get current scroll position with larger buffer
             const scrollPosition = window.scrollY + headerHeight + 70;
 
-            // Check if at top of page
             if (window.scrollY < 50) {
                 currentSection = 'home';
             } else {
@@ -215,7 +257,6 @@ document.querySelectorAll('.nav-link').forEach(link => {
                         const sectionTop = section.offsetTop;
                         const sectionBottom = sectionTop + section.offsetHeight;
 
-                        // Check if scroll position is within this section
                         if (scrollPosition >= sectionTop && scrollPosition < sectionBottom) {
                             currentSection = section.getAttribute('id');
                         }
